@@ -1,71 +1,65 @@
-# 🚀 TechQuest — Team Submission
+# MedTwin AR
 
-## 👥 Team
-- **Team name:** Code Dynamics
-- **Members:** Adithya kumar, D.Harshavardhan, Brindha
-- **City / Venue:** Bangalore
+MedTwin AR is a React Native Web/Vite prototype for first-aid learning and health-data visualization. It combines guided CPR and bleeding-control walkthroughs with interactive Three.js scenes, a simulated digital-twin dashboard, and an AI health-assistant screen.
 
-## 🎯 App
-- **App name:** MedTwin AR
-- **Theme:** Healthcare (Utility app / Learning tool)
-- **One-liner:** An augmented reality healthcare companion that provides interactive medical guidance and 3D visual support.
+This is an educational prototype, not a medical device or a substitute for emergency services or professional medical advice. Do not use its simulated vitals, scores, or AI-generated text to make clinical decisions.
 
-**What we built:**
-MedTwin AR is an interactive healthcare application designed to assist users with clear, AR-guided medical instructions. It bridges the gap between physical health scenarios and digital assistance, making it easier to understand complex medical emergency procedures (CPR Training, Bleeding Control) and anatomical digital twins through augmented reality overlays, interactive 3D spatial simulations, and AI-driven clinical insights.
+## Features in the current code
 
-**How the AI is used:**
-- **Model:** `openai/gpt-4o-mini` (via OpenRouter)
-- **What the AI does:** Analyzes user queries and generates context-aware medical guidance, interactive AR instruction steps, clinical analysis, and health insights based on the situation.
-- **AI pattern:** Chat · Classify · Generate
+- **CPR walkthrough:** seven guided steps, spoken instructions, a compression counter, and a completion summary.
+- **Bleeding-control walkthrough:** eight guided steps with on-screen interactions and a completion summary.
+- **3D scenes:** Three.js scenes load the bundled CPR and bleeding GLB models from `public/`, with procedural scene fallbacks and mouse/touch controls.
+- **Camera preview:** the training scenes can request the device camera and layer the scene over its video preview where browser camera access is available. This is not world-tracked AR; camera access requires permission and a secure context (localhost or HTTPS).
+- **Health assistant:** chat, optional speech input/output, a symptom checklist, and consultation/prescription summary screens. It can call NVIDIA NIM when configured; otherwise it uses the local symptom-response fallback in `src/services/nvidiaAi.ts`.
+- **Digital-twin simulator:** a Three.js body visualization and editable demo health/lifestyle values. App state is held in React context and is not persisted across reloads.
 
-## ▶️ How to run it
+## Requirements
 
-### 1. Clone (your fork)
+- Node.js **20.19+** or **22.12+** (required by the Vite version in this project).
+- npm (the repository includes `package-lock.json`).
+- A modern browser with WebGL for the 3D scenes. Camera and speech features depend on browser/device support and permissions.
+
+## Run the web app
+
 ```bash
-git clone https://github.com/adithya6845/TechQuest.git
-cd TechQuest
-```
-
-### 2. Add your OpenRouter key as described below, then open the project
-*(Let all dependencies finish syncing before you run)*
-
-**OpenRouter setup**
-- **Base URL:** `https://openrouter.ai/api/v1`
-- **Model:** `openai/gpt-4o-mini`
-- **API key:** Stored locally in a `.env` or `local.properties` file — never committed!
-
-**Run Web / Dev Server**
-```bash
-npm install
+git clone https://github.com/adithya6845/iqoo-ar-app.git
+cd iqoo-ar-app
+npm ci
 npm run dev
 ```
 
-**Build the APK / Production App**
-- Android Studio → Build → Build Bundle(s)/APK(s) → Build APK(s)
-- Output: `app/build/outputs/apk/debug/app-debug.apk`
+Open the local URL printed by Vite (the configured development port is `8081`). Allow camera and microphone permissions if you want to try those browser features.
 
-*(Alternatively, run `eas build -p android --profile preview` or `npx expo start` for the Expo version).*
+To create and locally preview a production build:
 
-## 📱 Demo
-- **Live Web App:** [https://iqoo-ar-app.vercel.app](https://iqoo-ar-app.vercel.app)
-- **APK:** *(Point to app-debug.apk in the repo / releases)*
-- **Screen recording:** *(Add link to a short video of the app running on the iQOO)*
-- **Screenshots:** MedTwin AR CPR & Bleeding 3D Simulation with Real-time Camera AR Stream
+```bash
+npx vite build
+npx vite preview
+```
 
-## 🧰 Tech stack
-- **Frontend / Mobile:** React Native / Expo / Vite / React 18
-- **3D & AR Rendering:** Three.js, WebGL, Real-time Camera Stream Overlay
-- **AI & LLM:** OpenRouter API (`openai/gpt-4o-mini`)
-- **Styling & UI:** Modern Glassmorphism & Micro-animations (Lucide Icons, Tailwind-like design tokens)
-- **Audio:** Web Speech Synthesis API & Sound Feedback Engine
+## Optional NVIDIA NIM configuration
 
-## ✅ Submission checklist
-- [x] This README is filled in (team, theme, how to run)
-- [x] The API key is NOT in the repo (see .gitignore)
-- [x] Final code pushed to your fork
-- [ ] APK and/or a screen recording added or linked
-- [ ] Pull Request opened from your fork → Reskilll/TechQuest before the deadline
-- [x] PR title = Code Dynamics
+The AI assistant can send requests to NVIDIA's OpenAI-compatible endpoint when `EXPO_PUBLIC_NVIDIA_API_KEY` is set. For local development, create an untracked `.env.local` file in the project root containing:
 
----
-*Built at TechQuest · AI Tech Workshop — iQOO Connect × Reskilll.*
+```dotenv
+EXPO_PUBLIC_NVIDIA_API_KEY=your_key_here
+```
+
+The `EXPO_PUBLIC_` prefix means the value is embedded in the client bundle. This is **not a secure way to store a key**: use only for private local testing, never commit the key, and do not configure it in a public client-side deployment. A public deployment needs a server-side proxy that keeps provider credentials off the client; this repository does not include one. Any provider key that has previously been committed should be treated as exposed and rotated with its provider.
+
+Without a key, the assistant skips the remote request and returns the local fallback response. The fallback is not a clinical diagnostic system.
+
+## Tests and project scripts
+
+There is no automated test suite or `test` script in the repository. `npx vite build` checks that the Vite web bundle can be produced. `npx tsc --noEmit` is available, but currently reports existing issues with React DOM/Vite type resolution and browser-only style properties typed as React Native styles; this check does not currently pass.
+
+`package.json` also declares Expo scripts (`npm run start`, `npm run web`, `npm run android`, and `npm run ios`). The documented primary workflow is Vite/web: the 3D scenes and camera preview use browser DOM and media APIs, and native iOS/Android execution has not been validated as part of this project review.
+
+## Code map
+
+- `index.html`, `src/main.tsx`, `App.tsx` — Vite browser entry and screen shell.
+- `src/screens/` — home, training, assistant, summary, prescription, digital-twin, and profile screens.
+- `src/components/` — navigation, 3D scenes, and the digital-twin simulator.
+- `src/context/AppContext.tsx` — in-memory app state and screen navigation.
+- `src/services/nvidiaAi.ts` — optional NVIDIA NIM request and local fallback responses.
+- `public/*.glb` — bundled 3D model assets.

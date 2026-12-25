@@ -1,7 +1,6 @@
 // NVIDIA NIM OpenAI-Compatible API Client for MedTwin AI Doctor
 
-const NVIDIA_API_KEY =
-  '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';
+const NVIDIA_API_KEY = process.env.EXPO_PUBLIC_NVIDIA_API_KEY ?? '';
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant';
@@ -101,6 +100,10 @@ export async function askNvidiaAiDoctor(
   userQuery: string,
   history: ChatMessage[] = []
 ): Promise<string> {
+  if (!NVIDIA_API_KEY) {
+    return generateClinicalAnalysis(userQuery);
+  }
+
   const endpoints = [
     '/api/nvidia/v1/chat/completions',
     'https://integrate.api.nvidia.com/v1/chat/completions',
